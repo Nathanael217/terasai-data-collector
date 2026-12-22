@@ -9,9 +9,23 @@ concurrency:
 jobs:
   push:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
       - run: node fred.mjs
+        env:
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+      # The original publishers, side by side with FRED (from 22 Dec 2026). Runs even when FRED refused.
+      # The cache holds the last release files' dates and rows; a new month starts with full downloads.
+      - if: ${{ !cancelled() }}
+        run: echo "MONTH=$(date -u +%Y-%m)" >> "$GITHUB_ENV"
+      - if: ${{ !cancelled() }}
+        uses: actions/cache@v5
+        with:
+          path: .cache/fed.json
+          key: fed-v1-${{ env.MONTH }}-${{ github.run_id }}
+          restore-keys: fed-v1-${{ env.MONTH }}-
+      - if: ${{ !cancelled() }}
+        run: node fed.mjs
         env:
           INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
