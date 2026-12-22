@@ -20,7 +20,7 @@ jobs:
       - if: ${{ !cancelled() }}
         run: echo "MONTH=$(date -u +%Y-%m)" >> "$GITHUB_ENV"
       - if: ${{ !cancelled() }}
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .cache/fed.json
           key: fed-v1-${{ env.MONTH }}-${{ github.run_id }}
