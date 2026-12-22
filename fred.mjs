@@ -1,4 +1,5 @@
 // Seven public FRED macro series (CSV, no key) -> {series: {ID: [[date, value], ...]}}.
+import {mkdirSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {send} from './post.mjs';
 export const IDS = ['WALCL', 'WTREGEN', 'RRPONTSYD', 'DFII10', 'DTWEXBGS', 'SP500', 'M2SL'];
@@ -19,5 +20,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const late = IDS.filter(id => !series[id]); if (late.length) { await wait(60000); await take(late, 15000); }
   for (const id of IDS) if (!series[id]) console.log(`::warning::${id} failed`);
   if (!Object.keys(series).length) { console.error('No series'); process.exit(1); }
+  mkdirSync('.cache', {recursive: true}); writeFileSync('.cache/fred-now.json', JSON.stringify(series));   // for the comparison in fed.mjs, this run only
   await send('/api/ingest/fred', {series});
 }
