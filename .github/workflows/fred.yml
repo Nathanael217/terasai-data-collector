@@ -1,0 +1,17 @@
+name: fred
+# Started by an external scheduler. No other trigger, so outside pull requests can never run with the secret.
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: fred
+  cancel-in-progress: true
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - run: node fred.mjs
+        env:
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
