@@ -15,3 +15,12 @@ jobs:
       - run: node deribit.mjs
         env:
           INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+  # Separate job: the site check runs even when Deribit fails.
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - run: node probe.mjs
+        env:
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
